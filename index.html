@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline'">
+<meta name="referrer" content="no-referrer">
+<title>مقياس أنماط التعامل مع الصراع</title>
+<style>
+:root{--n:#0b1f3a;--g:#c9a227;--w:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--n);color:var(--n);font:18px/1.8 "Segoe UI",Tahoma,sans-serif;padding:16px}
+main{max-width:640px;margin:auto;background:var(--w);border-radius:14px;border-top:8px solid var(--g);padding:24px}
+h1{font-size:1.6rem;margin:0 0 12px}h2{font-size:1.2rem}
+button{font:inherit;padding:8px 22px;border-radius:8px;border:2px solid var(--n);background:var(--n);color:#fff;cursor:pointer}
+button.alt{background:#fff;color:var(--n)}button:disabled{opacity:.4}:focus-visible{outline:3px solid var(--g)}
+label{display:block;border:2px solid #dde2ea;border-radius:8px;padding:8px 12px;margin:8px 0;cursor:pointer}
+label:has(:checked){border-color:var(--g);background:#fbf5e0}
+.bar{height:12px;background:#e6e9ef;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--g)}
+.row{display:flex;justify-content:space-between;gap:8px;margin-top:16px}
+.res{border-bottom:1px solid #dde2ea;padding:10px 0;break-inside:avoid}
+@media print{body{background:#fff;padding:0}.row{display:none}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style></head><body><main id="app"></main><noscript>يلزم تفعيل JavaScript</noscript>
+<script>
+/* ===== عدّل الأسئلة هنا: 5 لكل استراتيجية ===== */
+const S=[
+{name:"الانسحاب (السلحفاة)",q:[
+"عندما يبدأ خلاف مع زميل، أسكت وأبتعد عن النقاش.",
+"أؤجل الرد على رسالة فيها خلاف على أمل أن ينتهي الموضوع وحده.",
+"أغيّر الموضوع عندما يصل الحديث إلى نقطة خلافية.",
+"أتجنب لقاء الشخص الذي اختلفت معه لفترة.",
+"في العمل الجماعي، لا أبدي اعتراضي حتى لا أدخل في جدال."],
+what:"تميل إلى تأجيل المواجهة أو تجنبها. يفيد ذلك في الخلافات البسيطة أو عند الحاجة للهدوء، لكنه قد يترك المشكلة تتراكم.",
+tip:"حدد موعدًا للعودة إلى النقاش بعد أن تهدأ، وابدأ بجملة: «في موضوع بدي نحكي فيه»."},
+{name:"الإجبار (سمكة القرش)",q:[
+"أصرّ على رأيي في النقاش حتى يقتنع به الآخرون.",
+"في المشروع الجماعي، أدفع لتنفيذ العمل بطريقتي.",
+"أرفع صوتي أو أشدد لهجتي حتى يؤخذ كلامي بجدية.",
+"أقاطع الطرف الآخر لأرد على وجهة نظره.",
+"أحسم القرار بنفسي إذا طال الخلاف."],
+what:"تميل إلى الحسم والتمسك بهدفك. يفيد ذلك في المواقف الطارئة، لكنه قد يضعف التعاون ويوتر العلاقات.",
+tip:"قبل عرض رأيك، لخّص رأي الطرف الآخر بكلماتك واسأله: «هل فهمتك صح؟»."},
+{name:"التلطيف (الدب الوديع)",q:[
+"أتنازل عن رأيي حتى لا ينزعج الطرف الآخر.",
+"أوافق على موعد أو خطة لا تناسبني حفاظًا على العلاقة.",
+"أبدأ بتهدئة مشاعر الطرف الآخر قبل التفكير في مطلبي.",
+"أعتذر لإنهاء الخلاف حتى لو لم أكن المخطئ.",
+"أركز على نقاط الاتفاق وأتغاضى عما يزعجني."],
+what:"تعطي العلاقة أولوية وتراعي مشاعر الآخرين. قد يتحول ذلك إلى تنازل متكرر عن حقوقك.",
+tip:"تدرّب على التعبير عن حاجتك بهدوء: «أنا مقدّر رأيك، وبناسبني كمان أن…»."},
+{name:"المساومة (الثعلب)",q:[
+"أقترح حلًا وسطًا يتنازل فيه كل طرف عن جزء من مطالبه.",
+"أقبل بالتخلي عن نقطة مقابل أن يتخلى الطرف الآخر عن نقطة.",
+"عند الخلاف على توزيع المهام، أقترح تقسيمها مناصفة.",
+"إذا كان الوقت ضيقًا، أقبل بحل يرضي الطرفين جزئيًا.",
+"أفاوض على التفاصيل حتى نصل إلى اتفاق مقبول للجميع."],
+what:"تميل إلى الحلول الوسط العملية التي تبقي العمل مستمرًا، وقد لا ترضي أحدًا تمامًا أو تكون مؤقتة.",
+tip:"قبل اقتسام الفرق، اسأل كل طرف عن أهم شيء بالنسبة له."},
+{name:"التعاون (البومة)",q:[
+"أسأل الطرف الآخر عن سبب تمسكه برأيه.",
+"أشرح ما أحتاجه بوضوح وأستمع لما يحتاجه الطرف الآخر.",
+"أحاول دمج الأفكار المختلفة في حل أفضل.",
+"أخصص وقتًا للحوار عندما تكون المشكلة مهمة.",
+"أتابع بعد الاتفاق لأتأكد أن الحل مناسب للطرفين."],
+what:"تميل إلى الحوار والبحث عن حل يحقق مصلحة الطرفين. يحتاج ذلك وقتًا واستعدادًا من الجميع.",
+tip:"اختر متى تستحق المشكلة حوارًا كاملًا، واتفق مع الطرف الآخر على وقت مناسب."}];
+const C=["لا ينطبق عليّ أبدًا","ينطبق عليّ قليلًا","ينطبق عليّ أحيانًا","ينطبق عليّ غالبًا","ينطبق عليّ دائمًا تقريبًا"];
+const level=a=>a<2?"ضعيف":a<3?"متوسط":a<4?"جيد":"ممتاز";
+const score=ans=>S.map((s,k)=>{const sum=[0,1,2,3,4].reduce((t,j)=>t+ans[j*5+k],0);return{...s,sum,avg:sum/5}}).sort((a,b)=>b.sum-a.sum);
+let i=-1,ans=Array(25).fill(0);const app=document.getElementById("app");
+function show(){
+ if(i<0){app.innerHTML=`<h1>مقياس أنماط التعامل مع الصراع</h1><p>25 عبارة، تستغرق نحو 5 دقائق. لا توجد إجابة صحيحة أو خاطئة.</p><p>لا نطلب اسمك، وإجاباتك لا تُرسل ولا تُحفظ. إغلاق الصفحة أو تحديثها يمسحها.</p><button onclick="go(0)">ابدأ</button>`;return}
+ if(i>=25)return results();
+ const q=S[i%5].q[Math.floor(i/5)];
+ app.innerHTML=`<div>السؤال ${i+1} من 25</div><div class="bar" role="progressbar" aria-valuenow="${i+1}" aria-valuemax="25"><i style="width:${(i+1)*4}%"></i></div>
+ <fieldset style="border:0;padding:0;margin:16px 0 0"><legend><h2>${q}</h2></legend>${C.map((c,v)=>`<label><input type="radio" name="a" ${ans[i]==v+1?"checked":""} onchange="pick(${v+1})"> ${v+1}. ${c}</label>`).join("")}</fieldset>
+ <div class="row"><button class="alt" onclick="go(${i-1})">السابق</button><button id="nx" onclick="go(${i+1})" ${ans[i]?"":"disabled"}>${i==24?"عرض النتيجة":"التالي"}</button></div>`;
+}
+function pick(v){ans[i]=v;document.getElementById("nx").disabled=false}
+function go(n){i=n;show();scrollTo(0,0)}
+function results(){
+ const r=score(ans),top=r.filter(x=>x.sum==r[0].sum);
+ const head=top.length==5?"تعادلت الاستراتيجيات الخمس: لا يظهر نمط غالب":top.length>1?"تعادل في المرتبة الأعلى: "+top.map(x=>x.name).join("، "):"أسلوبك الأبرز: "+r[0].name;
+ const ties=[...new Set(r.map(x=>x.sum))].map(s=>r.filter(x=>x.sum==s)).filter(g=>g.length>1).map(g=>g.map(x=>x.name).join(" = "));
+ app.innerHTML=`<h1>${head}</h1>${ties.length?`<p>التعادل: ${ties.join("؛ ")}</p>`:""}
+ ${r.map(x=>`<div class="res"><b>${x.name}</b><div>المجموع ${x.sum} من 25، المتوسط ${x.avg.toFixed(1)}، ${level(x.avg)}</div><div class="bar"><i style="width:${x.avg*20}%"></i></div></div>`).join("")}
+ ${(top.length==5?[]:top).map(x=>`<h2>${x.name}</h2><p>${x.what}</p><p><b>نصيحة:</b> ${x.tip}</p>`).join("")}
+ ${top.length==5?"<p>جرّب تحديد موقف خلاف حديث، واسأل نفسك أي أسلوب كان الأنسب له.</p>":""}
+ <p><small>التصنيف يصف مدى استخدامك للأسلوب، وليس جودته أو جودة شخصيتك. لا يوجد أسلوب أفضل في كل المواقف. هذه أداة تعليمية وليست مقياسًا نفسيًا مقننًا.</small></p>
+ <div class="row"><button onclick="print()">طباعة أو حفظ PDF</button><button class="alt" onclick="ans.fill(0);go(-1)">إعادة المقياس</button></div>`;
+}
+show();
+</script></body></html>
